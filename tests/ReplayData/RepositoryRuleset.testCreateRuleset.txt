@@ -1,0 +1,11 @@
+https
+POST
+api.github.com
+None
+/repos/PyGithub/PyGithub/rulesets
+{'Authorization': 'token private_token_removed', 'Content-Type': 'application/json', 'User-Agent': 'PyGithub/Python'}
+{"name": "main-protection", "enforcement": "active", "target": "branch", "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}}, "rules": [{"type": "deletion"}]}
+201
+[('Content-Type', 'application/json; charset=utf-8')]
+{"id":42,"name":"main-protection","target":"branch","source_type":"Repository","source":"PyGithub/PyGithub","enforcement":"active","node_id":"RRS_lADOAKxBpM4ABwAo","conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},"rules":[{"type":"deletion","parameters":{}}]}
+

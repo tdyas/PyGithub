@@ -236,6 +236,7 @@ import github.RepositoryAdvisory
 import github.RepositoryDiscussion
 import github.RepositoryKey
 import github.RepositoryPreferences
+import github.Ruleset
 import github.Secret
 import github.SecretScanAlert
 import github.SecurityAndAnalysis
@@ -323,6 +324,7 @@ if TYPE_CHECKING:
     from github.RepositoryDiscussion import RepositoryDiscussion
     from github.RepositoryKey import RepositoryKey
     from github.RepositoryPreferences import RepositoryPreferences
+    from github.Ruleset import Ruleset
     from github.SecretScanAlert import SecretScanAlert
     from github.SecurityAndAnalysis import SecurityAndAnalysis
     from github.SelfHostedActionsRunner import SelfHostedActionsRunner
@@ -4528,6 +4530,75 @@ class Repository(CompletableGithubObject):
         environment_name = urllib.parse.quote(environment_name, safe="")
 
         headers, data = self._requester.requestJsonAndCheck("DELETE", f"{self.url}/environments/{environment_name}")
+
+    def get_rulesets(
+        self,
+        includes_parents: Opt[bool] = NotSet,
+        targets: Opt[str] = NotSet,
+    ) -> PaginatedList[Ruleset]:
+        """
+        :calls: `GET /repos/{owner}/{repo}/rulesets <https://docs.github.com/en/rest/repos/rules#get-all-repository-rulesets>`_
+        """
+        assert is_optional(includes_parents, bool), includes_parents
+        assert is_optional(targets, str), targets
+        url_parameters: dict[str, Any] = {}
+        if is_defined(includes_parents):
+            url_parameters["includes_parents"] = includes_parents
+        if is_defined(targets):
+            url_parameters["targets"] = targets
+        return PaginatedList(
+            github.Ruleset.Ruleset,
+            self._requester,
+            f"{self.url}/rulesets",
+            url_parameters,
+        )
+
+    def get_ruleset(self, ruleset_id: int, includes_parents: Opt[bool] = NotSet) -> Ruleset:
+        """
+        :calls: `GET /repos/{owner}/{repo}/rulesets/{ruleset_id} <https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset>`_
+        """
+        assert isinstance(ruleset_id, int), ruleset_id
+        assert is_optional(includes_parents, bool), includes_parents
+        url_parameters: dict[str, Any] = {}
+        if is_defined(includes_parents):
+            url_parameters["includes_parents"] = includes_parents
+        url = f"{self.url}/rulesets/{ruleset_id}"
+        headers, data = self._requester.requestJsonAndCheck("GET", url, parameters=url_parameters)
+        if "url" not in data:
+            data["url"] = url
+        return github.Ruleset.Ruleset(self._requester, headers, data, completed=True)
+
+    def create_ruleset(
+        self,
+        name: str,
+        enforcement: str,
+        target: Opt[str] = NotSet,
+        bypass_actors: Opt[list[dict[str, Any]]] = NotSet,
+        conditions: Opt[dict[str, Any]] = NotSet,
+        rules: Opt[list[dict[str, Any]]] = NotSet,
+    ) -> Ruleset:
+        """
+        :calls: `POST /repos/{owner}/{repo}/rulesets <https://docs.github.com/en/rest/repos/rules#create-a-repository-ruleset>`_
+        """
+        assert isinstance(name, str), name
+        assert isinstance(enforcement, str), enforcement
+        assert target is NotSet or isinstance(target, str), target
+        assert bypass_actors is NotSet or isinstance(bypass_actors, list), bypass_actors
+        assert conditions is NotSet or isinstance(conditions, dict), conditions
+        assert rules is NotSet or isinstance(rules, list), rules
+        post_parameters: dict[str, Any] = {"name": name, "enforcement": enforcement}
+        if is_defined(target):
+            post_parameters["target"] = target
+        if is_defined(bypass_actors):
+            post_parameters["bypass_actors"] = bypass_actors
+        if is_defined(conditions):
+            post_parameters["conditions"] = conditions
+        if is_defined(rules):
+            post_parameters["rules"] = rules
+        headers, data = self._requester.requestJsonAndCheck("POST", f"{self.url}/rulesets", input=post_parameters)
+        if "url" not in data and "id" in data:
+            data["url"] = f"{self.url}/rulesets/{data['id']}"
+        return github.Ruleset.Ruleset(self._requester, headers, data, completed=True)
 
     def get_dependabot_alerts(
         self,

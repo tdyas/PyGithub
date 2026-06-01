@@ -1,0 +1,11 @@
+https
+GET
+api.github.com
+None
+/repos/PyGithub/PyGithub/rulesets/42
+{'Authorization': 'token private_token_removed', 'User-Agent': 'PyGithub/Python'}
+None
+200
+[('Content-Type', 'application/json; charset=utf-8')]
+{"id":42,"name":"main-protection","target":"branch","source_type":"Repository","source":"PyGithub/PyGithub","enforcement":"active","node_id":"RRS_lADOAKxBpM4ABwAo","current_user_can_bypass":"always","created_at":"2024-06-01T12:00:00Z","updated_at":"2024-06-02T12:00:00Z","conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},"bypass_actors":[{"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}],"rules":[{"type":"deletion","parameters":{}},{"type":"pull_request","parameters":{"required_approving_review_count":2,"dismiss_stale_reviews_on_push":true,"require_code_owner_review":false,"require_last_push_approval":false,"required_review_thread_resolution":false}}]}
+
