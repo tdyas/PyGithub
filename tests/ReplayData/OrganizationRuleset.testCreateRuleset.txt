@@ -8,4 +8,3 @@ None
 201
 [('Content-Type', 'application/json; charset=utf-8')]
 {"id":7,"name":"org-wide-protection","target":"branch","source_type":"Organization","source":"BeaverSoftware","enforcement":"active","node_id":"RRS_lADOAKxBpM4ABwAo"}
-

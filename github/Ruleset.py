@@ -226,5 +226,9 @@ class Ruleset(CompletableGithubObject):
             self._updated_at = self._makeDatetimeAttribute(attributes["updated_at"])
         if "_links" in attributes:  # pragma no branch
             self._links = self._makeDictAttribute(attributes["_links"])
-        if "url" in attributes:  # pragma no branch
+        if "url" in attributes:
             self._url = self._makeStringAttribute(attributes["url"])
+        elif isinstance(attributes.get("_links"), dict):
+            self_link = attributes["_links"].get("self")
+            if isinstance(self_link, dict) and isinstance(self_link.get("href"), str):
+                self._url = self._makeStringAttribute(self_link["href"])
