@@ -112,6 +112,7 @@ import github.OrganizationVariable
 import github.Plan
 import github.Project
 import github.Repository
+import github.Ruleset
 import github.SelfHostedActionsRunner
 import github.SelfHostedActionsRunnerApplication
 import github.SelfHostedActionsRunnerJitConfig
@@ -156,6 +157,7 @@ if TYPE_CHECKING:
     from github.Project import Project
     from github.PublicKey import PublicKey
     from github.Repository import Repository
+    from github.Ruleset import Ruleset
     from github.SelfHostedActionsRunner import SelfHostedActionsRunner
     from github.SelfHostedActionsRunnerApplication import SelfHostedActionsRunnerApplication
     from github.SelfHostedActionsRunnerJitConfig import SelfHostedActionsRunnerJitConfig
@@ -1404,6 +1406,67 @@ class Organization(CompletableGithubObject):
         :calls: `GET /orgs/{org}/teams <https://docs.github.com/en/rest/reference/teams#list-teams>`_
         """
         return PaginatedList(github.Team.Team, self._requester, f"{self.url}/teams", None)
+
+    def get_rulesets(
+        self,
+        targets: Opt[str] = NotSet,
+    ) -> PaginatedList[Ruleset]:
+        """
+        :calls: `GET /orgs/{org}/rulesets <https://docs.github.com/en/rest/orgs/rules#get-all-organization-repository-rulesets>`_
+        """
+        assert is_optional(targets, str), targets
+        url_parameters: dict[str, Any] = {}
+        if is_defined(targets):
+            url_parameters["targets"] = targets
+        return PaginatedList(
+            github.Ruleset.Ruleset,
+            self._requester,
+            f"{self.url}/rulesets",
+            url_parameters,
+        )
+
+    def get_ruleset(self, ruleset_id: int) -> Ruleset:
+        """
+        :calls: `GET /orgs/{org}/rulesets/{ruleset_id} <https://docs.github.com/en/rest/orgs/rules#get-an-organization-repository-ruleset>`_
+        """
+        assert isinstance(ruleset_id, int), ruleset_id
+        url = f"{self.url}/rulesets/{ruleset_id}"
+        headers, data = self._requester.requestJsonAndCheck("GET", url)
+        if "url" not in data:
+            data["url"] = url
+        return github.Ruleset.Ruleset(self._requester, headers, data, completed=True)
+
+    def create_ruleset(
+        self,
+        name: str,
+        enforcement: str,
+        target: Opt[str] = NotSet,
+        bypass_actors: Opt[list[dict[str, Any]]] = NotSet,
+        conditions: Opt[dict[str, Any]] = NotSet,
+        rules: Opt[list[dict[str, Any]]] = NotSet,
+    ) -> Ruleset:
+        """
+        :calls: `POST /orgs/{org}/rulesets <https://docs.github.com/en/rest/orgs/rules#create-an-organization-repository-ruleset>`_
+        """
+        assert isinstance(name, str), name
+        assert isinstance(enforcement, str), enforcement
+        assert target is NotSet or isinstance(target, str), target
+        assert bypass_actors is NotSet or isinstance(bypass_actors, list), bypass_actors
+        assert conditions is NotSet or isinstance(conditions, dict), conditions
+        assert rules is NotSet or isinstance(rules, list), rules
+        post_parameters: dict[str, Any] = {"name": name, "enforcement": enforcement}
+        if is_defined(target):
+            post_parameters["target"] = target
+        if is_defined(bypass_actors):
+            post_parameters["bypass_actors"] = bypass_actors
+        if is_defined(conditions):
+            post_parameters["conditions"] = conditions
+        if is_defined(rules):
+            post_parameters["rules"] = rules
+        headers, data = self._requester.requestJsonAndCheck("POST", f"{self.url}/rulesets", input=post_parameters)
+        if "url" not in data and "id" in data:
+            data["url"] = f"{self.url}/rulesets/{data['id']}"
+        return github.Ruleset.Ruleset(self._requester, headers, data, completed=True)
 
     def invitations(self) -> PaginatedList[OrganizationInvitation]:
         """

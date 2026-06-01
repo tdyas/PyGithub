@@ -1,0 +1,11 @@
+https
+POST
+api.github.com
+None
+/orgs/BeaverSoftware/rulesets
+{'Authorization': 'token private_token_removed', 'Content-Type': 'application/json', 'User-Agent': 'PyGithub/Python'}
+{"name": "org-wide-protection", "enforcement": "active", "target": "branch", "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}, "repository_name": {"include": ["*"], "exclude": ["archived"]}}, "rules": [{"type": "deletion"}]}
+201
+[('Content-Type', 'application/json; charset=utf-8')]
+{"id":7,"name":"org-wide-protection","target":"branch","source_type":"Organization","source":"BeaverSoftware","enforcement":"active","node_id":"RRS_lADOAKxBpM4ABwAo"}
+

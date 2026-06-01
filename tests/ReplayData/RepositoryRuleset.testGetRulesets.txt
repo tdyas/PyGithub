@@ -8,4 +8,3 @@ None
 200
 [('Content-Type', 'application/json; charset=utf-8')]
 [{"id":42,"name":"main-protection","target":"branch","source_type":"Repository","source":"PyGithub/PyGithub","enforcement":"active","node_id":"RRS_lADOAKxBpM4ABwAo"}]
-
